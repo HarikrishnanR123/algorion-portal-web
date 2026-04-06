@@ -1,0 +1,103 @@
+<!-- visualizer.component.html -->
+<div class="visualizer" [class.binary-search-mode]="true">
+
+  <div class="visualizer-header">
+    <div class="title-section">
+      <h3>Binary Search Visualizer</h3>
+      <span class="simulation-tag">AI + IoT Simulation</span>
+    </div>
+
+    <!-- <div class="step-counter" *ngIf="state">
+      <span class="step-label">CYCLE</span>
+      <span class="step-current">{{ state.currentStep }}</span>
+      <span class="step-separator">/</span>
+      <span class="step-total">{{ state.totalSteps }}</span>
+    </div> -->
+  </div>
+
+  <div class="main-visualizer-area">
+
+    <!-- LED Simulation Panel -->
+    <div class="led-panel-container">
+      <div class="panel-label">HARDWARE SIMULATION DATA BUS</div>
+      <div class="led-grid">
+        <div *ngFor="let item of state?.data; let i = index" class="led-cell" [class.led-active]="!isIndexInvalid(i)"
+          [class.led-mid]="isMidIndex(i)" [class.led-target]="isIndexValid(i)" [class.led-pulse]="isMidIndex(i)">
+          <div class="led-bulb"></div>
+          <span class="led-index">{{ i }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Array Visualization -->
+    <div class="array-visual-container ">
+      <div class="search-elements">
+        <div *ngFor="let val of state?.data; let i = index" class="search-cell" [class.cell-highlight]="isMidIndex(i)"
+          [class.cell-dimmed]="isIndexInvalid(i)" [class.cell-success]="isIndexValid(i)"
+          [class.cell-checking]="isMidIndex(i)">
+          <div class="cell-content">
+            <span class="cell-value">{{ val }}</span>
+          </div>
+          <div class="cell-bracket" *ngIf="isMidIndex(i)">
+            <span class="bracket-label">MID</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Animations -->
+    <div class="status-overlay" *ngIf="state">
+      <div class="status-indicator" [attr.data-status]="getSearchStatus()">
+        <ng-container [ngSwitch]="getSearchStatus()">
+          <div *ngSwitchCase="'found'" class="success-anim ">
+            <div class="check-icon">✓</div>
+            <span>TARGET ACQUIRED</span>
+          </div>
+          <div *ngSwitchCase="'not_found'" class="failure-anim">
+            <div class="cross-icon">✕</div>
+            <span>SIGNAL LOST</span>
+          </div>
+          <div *ngSwitchCase="'checking'" class="pulse-anim">
+            <span>SYNCHRONIZING...</span>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!state">
+    <div class="empty-content">
+      <svg
+  class="empty-icon"
+  width="100"
+  height="100"
+  viewBox="0 0 64 64"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <!-- Laptop -->
+  <rect x="14" y="18" width="36" height="22" rx="2"></rect>
+  <path d="M10 44h44"></path>
+
+  <!-- USB Cable -->
+  <path d="M2 32h10"></path>
+  <rect x="12" y="28" width="6" height="8" rx="1"></rect>
+
+  <!-- Connection line -->
+  <path d="M18 32h6"></path>
+
+  <!-- Small signal pulse -->
+  <circle cx="26" cy="32" r="1.5"></circle>
+</svg>
+
+      <p>Initialize IoT Simulation</p>
+    </div>
+  </div>
+
+  <canvas #canvas class="particle-background"></canvas>
+</div>

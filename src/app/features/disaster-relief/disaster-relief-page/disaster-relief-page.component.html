@@ -1,0 +1,332 @@
+<div class="dr-page">
+
+  <!-- ── NAVIGATION BAR ── -->
+  <nav class="dr-nav">
+    <div class="brand">
+      <div class="brand-ico">🆘</div>
+      <span class="brand-name">Relief<em>Link</em></span>
+    </div>
+
+    <!-- Step tabs -->
+    <div class="nav-center">
+      <div class="nav-step" [class.act]="state.step === 1" (click)="goToStep(1)">
+        <div class="step-num" [class.act-num]="state.step === 1" [class.done-num]="state.step > 1">1</div>
+        Setup Locations
+      </div>
+      <div class="nav-step" [class.act]="state.step === 2">
+        <div class="step-num" [class.act-num]="state.step === 2" [class.done-num]="state.step > 2">2</div>
+        Track &amp; Route
+      </div>
+    </div>
+
+    <div class="nav-right">
+      <!-- Flood alert badge -->
+      <div class="nbadge">
+        <div class="nbdot"></div>
+        Disaster Alert Active
+      </div>
+
+      <!-- Module Switcher Dropdown -->
+      <div class="module-switcher">
+        <button class="module-btn" (click)="toggleModuleDropdown()">
+          <span>🆘</span>
+          <span class="module-label">Disaster Relief System</span>
+          <span class="chevron" [class.open]="moduleDropdownOpen">▾</span>
+        </button>
+        <div class="module-dropdown" *ngIf="moduleDropdownOpen">
+          <div class="module-option" (click)="navigateTo('/algorithms/playground')">
+            <span class="opt-icon">🔍</span>
+            <div class="opt-body">
+              <div class="opt-name">Binary Search Visualizer</div>
+              <div class="opt-sub">Algorithm Intelligence Platform</div>
+            </div>
+          </div>
+          <div class="module-option active" (click)="navigateTo('/disaster-relief/dashboard')">
+            <span class="opt-icon">🆘</span>
+            <div class="opt-body">
+              <div class="opt-name">Disaster Relief System</div>
+              <div class="opt-sub">MST-based Relief Routing</div>
+            </div>
+            <span class="opt-check">✓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ── PROGRESS STRIP ── -->
+  <div class="progress-strip">
+    <div class="ps-item" [ngClass]="getStepClass(1)">
+      <div class="ps-circle">{{ state.step > 1 ? '✓' : '1' }}</div>
+      <div class="ps-label">Setup Locations</div>
+    </div>
+    <div class="ps-line" [class.done]="getLineClass(1) === 'done'"></div>
+    <div class="ps-item" [ngClass]="getStepClass(2)">
+      <div class="ps-circle">2</div>
+      <div class="ps-label">Track &amp; Route</div>
+    </div>
+    <div class="ps-line" [class.done]="getLineClass(2) === 'done'"></div>
+    <div class="ps-item" [ngClass]="getStepClass(3)">
+      <div class="ps-circle">3</div>
+      <div class="ps-label">Confirmed</div>
+    </div>
+  </div>
+
+  <!-- ── PAGE CONTENT ── -->
+  <div class="page-content">
+    <app-setup-panel
+      *ngIf="state.step === 1"
+      [state]="state"
+      (centerSelected)="onCenterSelected($event)"
+      (userAdded)="onUserAdded($event)"
+      (userRemoved)="onUserRemoved($event)"
+      (userPatched)="onUserPatched($event)"
+      (proceeded)="onProceeded()">
+    </app-setup-panel>
+
+    <app-tracker-panel
+      *ngIf="state.step === 2"
+      [state]="state"
+      (userToggled)="onUserToggled($event)"
+      (resourceToggled)="onResourceToggled($event)"
+      (confirmed)="onConfirmed()"
+      (backToSetupEvent)="onBackToSetup()"
+      (viewSummaryEvent)="onViewSummary()"
+      (allSelected)="onAllSelected()"
+      (selectionCleared)="onSelectionCleared()"
+      (markedRead)="onMarkedRead()">
+    </app-tracker-panel>
+
+    <!-- ── STEP 3: CONFIRMED ── -->
+    <div class="confirmed-page" *ngIf="state.step === 3">
+
+      <!-- Stats row — route-dependent values show '—' until center confirms -->
+      <div class="conf-stats">
+        <div class="cs-card">
+          <div class="cs-val">{{ filteredUsers.length }}</div>
+          <div class="cs-lbl">Locations</div>
+        </div>
+        <div class="cs-card">
+          <div class="cs-val">{{ state.response ? (filteredRouteNodes.length - 1) : '—' }}</div>
+          <div class="cs-lbl">Stops in Route</div>
+        </div>
+        <div class="cs-card">
+          <div class="cs-val">{{ totalPeople }}</div>
+          <div class="cs-lbl">People Helped</div>
+        </div>
+        <div class="cs-card">
+          <div class="cs-val">{{ state.etaLabel }}</div>
+          <div class="cs-lbl">{{ state.loading ? 'Computing…' : 'Estimated ETA' }}</div>
+        </div>
+      </div>
+
+      <!-- Route computing spinner — shown while post-confirmation fetch is running -->
+      <div class="route-computing-banner" *ngIf="state.loading">
+        <span class="rcb-spinner">⏳</span>
+        <div class="rcb-body">
+          <div class="rcb-title">Computing Optimised Delivery Route…</div>
+          <div class="rcb-sub">The relief center has confirmed. Calculating MST-based route and ETA.</div>
+        </div>
+      </div>
+
+      <!-- ── Relief Request Panel ── -->
+      <div class="rc-notif-panel">
+        <div class="rc-notif-head">
+          <div class="rc-notif-badge">🏥 Relief Center View</div>
+          <div class="rc-notif-title">Relief Request</div>
+          <div class="rc-notif-sub">
+            Submitted by <strong>{{ filteredUsers.length }}</strong> user{{ filteredUsers.length !== 1 ? 's' : '' }}
+            to <strong>{{ state.center.name }}</strong> ·
+            <span [class.rcv-high]="state.dispatchStatus === 'DISPATCHED' || state.dispatchStatus === 'DELIVERED'"
+                  style="font-weight:600">
+              {{ state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null ? '⏳ Awaiting confirmation' : '✅ Confirmed & dispatched' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="rc-notif-body">
+          <!-- Request Meta — route-dependent fields show '—' until computed -->
+          <div class="rc-meta-row">
+            <div class="rc-meta-item">
+              <span class="rc-meta-lbl">📅 Received At</span>
+              <span class="rc-meta-val">{{ dispatchTime }}</span>
+            </div>
+            <div class="rc-meta-item">
+              <span class="rc-meta-lbl">🚨 Priority</span>
+              <ng-container *ngIf="state.response as res; else priPending">
+                <span class="rc-meta-val"
+                  [class.rcv-high]="res.summary.priority === 'HIGH' || res.summary.priority === 'high'"
+                  [class.rcv-med]="res.summary.priority === 'MEDIUM' || res.summary.priority === 'med'"
+                  [class.rcv-low]="res.summary.priority === 'LOW' || res.summary.priority === 'low'">
+                  {{ res.summary.priority === 'HIGH' || res.summary.priority === 'high' ? '🔴 Critical'
+                   : res.summary.priority === 'MEDIUM' || res.summary.priority === 'med' ? '🟡 Medium' : '🟢 Low' }}
+                </span>
+              </ng-container>
+              <ng-template #priPending><span class="rc-meta-val rc-val-pending">—</span></ng-template>
+            </div>
+            <div class="rc-meta-item">
+              <span class="rc-meta-lbl">👥 Total People</span>
+              <span class="rc-meta-val">{{ totalPeople }} people</span>
+            </div>
+            <div class="rc-meta-item">
+              <span class="rc-meta-lbl">📏 Route Distance</span>
+              <span class="rc-meta-val rc-val-pending" *ngIf="!state.response">—</span>
+              <span class="rc-meta-val" *ngIf="state.response as res">{{ formatDistance(res.summary.totalWeight) }}</span>
+            </div>
+            <div class="rc-meta-item">
+              <span class="rc-meta-lbl">🛑 Stops</span>
+              <span class="rc-meta-val">{{ filteredUsers.length }} location(s)</span>
+            </div>
+            <div class="rc-meta-item">
+              <span class="rc-meta-lbl">🕒 Travel Time</span>
+              <span class="rc-meta-val">{{ state.etaLabel }}</span>
+            </div>
+          </div>
+
+          <div class="rc-two-col">
+            <!-- Requesting users -->
+            <div class="rc-section">
+              <div class="rc-sec-title">👤 Requesting Users</div>
+              <div class="rc-user-list">
+                <div class="rc-user-row" *ngFor="let user of filteredUsers">
+                  <div class="rc-user-dot"
+                    [class.rcu-high]="user.priority === 'high'"
+                    [class.rcu-med]="user.priority === 'med'"
+                    [class.rcu-low]="user.priority === 'low'">
+                    {{ user.priority === 'high' ? '🔴' : user.priority === 'med' ? '🟡' : '🟢' }}
+                  </div>
+                  <div class="rc-user-body">
+                    <div class="rc-user-name">{{ user.name }}</div>
+                    <div class="rc-user-meta">
+                      {{ user.people }} {{ user.people === 1 ? 'person' : 'people' }} ·
+                      Location: ({{ user.x }}, {{ user.y }}) ·
+                      <span
+                        [class.rcv-high]="user.priority === 'high'"
+                        [class.rcv-med]="user.priority === 'med'"
+                        [class.rcv-low]="user.priority === 'low'">
+                        {{ user.priority === 'high' ? 'Critical' : user.priority === 'med' ? 'Medium' : 'Low' }} priority
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Requested resources -->
+            <div class="rc-section">
+              <div class="rc-sec-title">🛟 Resources Requested</div>
+              <div class="rc-res-grid">
+                <div class="rc-res-chip"
+                  *ngFor="let r of selectedResources"
+                  [class.rrc-on]="r.available">
+                  <span>{{ r.icon }}</span>
+                  <span class="rrc-lbl">{{ r.label }}</span>
+                  <span class="rrc-chk">✓</span>
+                </div>
+                <div *ngIf="!selectedResources.length" class="rc-no-res">
+                  No specific resources requested
+                </div>
+              </div>
+
+              <!-- Route details — only shown after center confirms AND route is computed -->
+              <ng-container *ngIf="(state.dispatchStatus === 'DISPATCHED' || state.dispatchStatus === 'DELIVERED') && state.response">
+                <div class="rc-sec-title" style="margin-top: 16px;">🗺️ Delivery Route Plan</div>
+                <div class="rc-route-list">
+                  <div class="rc-route-row rc-route-src">
+                    <span class="rc-route-dot rrd-src">RC</span>
+                    <span class="rc-route-name">{{ state.center.name }}</span>
+                    <span class="rc-route-tag">Dispatch Point</span>
+                  </div>
+                  <div class="rc-route-row" *ngFor="let node of filteredRouteNodes.slice(1); let i = index">
+                    <span class="rc-route-dot"
+                      [style.background]="getUserPriorityColor(node.id)">{{ i + 1 }}</span>
+                    <div class="rc-route-name-wrap">
+                      <span class="rc-route-name">{{ getUserByNodeId(node.id)?.name ?? ('Stop ' + node.id) }}</span>
+                      <span class="rc-route-coord">({{ node.x }}, {{ node.y }})</span>
+                    </div>
+                    <span class="rc-route-tag">{{ getUserPriorityLabel(node.id) }}</span>
+                  </div>
+                </div>
+              </ng-container>
+              <!-- Loading route after confirmation -->
+              <div class="rc-route-pending" *ngIf="(state.dispatchStatus === 'DISPATCHED' || state.dispatchStatus === 'DELIVERED') && state.loading">
+                <span>⏳</span> Computing optimised route…
+              </div>
+              <!-- Pending confirmation -->
+              <div class="rc-route-pending" *ngIf="state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null">
+                <span>🔒</span> Route plan will be shown after the relief center confirms the dispatch.
+              </div>
+            </div>
+          </div>
+
+          <!-- Center decision footer -->
+          <div class="rc-decision-footer" [class.rcdf-pending]="state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null">
+            <div class="rc-decision-ico">{{ (state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null) ? '⏳' : '✅' }}</div>
+            <div class="rc-decision-body">
+              <div class="rc-decision-title">
+                {{ (state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null)
+                  ? 'Awaiting Center Confirmation — Truck Standing By'
+                  : 'Request Approved — Truck Dispatched' }}
+              </div>
+              <div class="rc-decision-sub">
+                {{ (state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null)
+                  ? 'The relief center has been notified and will confirm shortly.'
+                  : 'Relief truck has been dispatched from ' + state.center.name + '.' }}
+                Delivering {{ selectedResourceLabels }}
+                to {{ filteredUsers.length }} location(s) covering {{ totalPeople }} people.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Center confirmation status banner ── -->
+      <div class="dispatch-status-banner"
+        [class.dsb-pending]="state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null"
+        [class.dsb-confirmed]="state.dispatchStatus === 'DISPATCHED' || state.dispatchStatus === 'DELIVERED'">
+        <ng-container *ngIf="state.dispatchStatus === 'RECEIVED' || state.dispatchStatus === null">
+          <span class="dsb-ico">⏳</span>
+          <div class="dsb-body">
+            <div class="dsb-title">Awaiting Relief Center Confirmation</div>
+            <div class="dsb-sub">Request queued at <strong>{{ state.center.name }}</strong>. Route &amp; ETA will be computed once the relief center confirms. Click the button below to open the center dashboard and confirm.</div>
+          </div>
+          <div class="dsb-actions">
+            <button class="dsb-goto-btn" (click)="goToReliefCenter()">
+              🏥 Open Relief Center &rarr;
+            </button>
+            <span class="dsb-pill dsb-pill-pending">Pending</span>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="state.dispatchStatus === 'DISPATCHED' || state.dispatchStatus === 'DELIVERED'">
+          <span class="dsb-ico">✅</span>
+          <div class="dsb-body">
+            <div class="dsb-title">Relief Center Confirmed — Truck Dispatched</div>
+            <div class="dsb-sub">The relief center has approved the request. The truck is now en route.</div>
+          </div>
+          <span class="dsb-pill dsb-pill-confirmed">Confirmed</span>
+        </ng-container>
+      </div>
+
+      <!-- Actions -->
+      <div class="conf-actions">
+        <button class="conf-track-btn" (click)="goToReliefCenter()">
+          🏥 &nbsp;Open Relief Center View
+        </button>
+        <button class="conf-track-btn" style="background:#2563eb;"
+          [disabled]="state.dispatchStatus === 'RECEIVED'"
+          [class.btn-disabled]="state.dispatchStatus === 'RECEIVED'"
+          (click)="trackLiveRoute()">
+          📡 &nbsp;{{ state.dispatchStatus === 'RECEIVED' ? '⏳ Awaiting Confirmation' : 'Track Live Route' }}
+        </button>
+        <button class="conf-new-btn" (click)="newRequest()">
+          🔄 &nbsp;Start New Request
+        </button>
+        <button class="conf-back-btn" (click)="goToStep(1)">
+          ✏️ &nbsp;Edit Setup
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+</div>

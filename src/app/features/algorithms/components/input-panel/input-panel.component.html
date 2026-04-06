@@ -1,0 +1,62 @@
+<div class="input-panel" (scroll)="onScroll()" [class.is-scrolling]="isScrolling">
+
+  <div class="panel-header">
+    <h3>{{ getAlgorithmTitle() }}</h3>
+    <p class="subtitle">{{ getAlgorithmSubtitle() }}</p>
+  </div>
+
+  <form [formGroup]="inputForm" class="input-form">
+
+    <!-- Array -->
+    <div class="input-field">
+      <label for="array">Array</label>
+
+      <div class="input-wrapper">
+        <input type="text" id="array" formControlName="array" placeholder="e.g., 1,2,3,4,5" class="text-input" />
+
+      </div>
+
+      <small class="input-hint">
+        Comma-separated numbers 
+      </small>
+    </div>
+
+    <!-- Target Value -->
+    <div class="input-field">
+      <label for="target">Target Value</label>
+
+      <div class="input-wrapper">
+        <input type="number" id="target" formControlName="target" class="number-input" />
+
+      </div>
+    </div>
+
+    <!-- IoT Toggle -->
+    <div class="iot-toggle-container">
+      <div class="toggle-info">
+        <span class="toggle-label">IoT Hardware Sync Mode</span>
+        <span class="toggle-description">
+          Enable real-time LED sequence for ESP32/Arduino
+        </span>
+      </div>
+
+      <label class="switch">
+        <input type="checkbox" formControlName="iotMode" />
+        <span class="slider round"></span>
+      </label>
+    </div>
+
+  </form>
+
+  <!-- Action Buttons -->
+  <div class="action-controls">
+    <button class="control-btn primary" (click)="onCalculate()">
+      {{ getButtonText() }}
+    </button>
+
+    <button class="control-btn danger" (click)="onReset()">
+      ↻ Reset
+    </button>
+  </div>
+
+</div>

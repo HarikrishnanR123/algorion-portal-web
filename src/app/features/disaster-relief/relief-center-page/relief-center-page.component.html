@@ -1,0 +1,500 @@
+<div class="rc-page">
+
+  <!-- No dispatch guard -->
+  <div class="rc-no-data" *ngIf="!hasDispatch">
+    <div class="rnd-ico">🏥</div>
+    <div class="rnd-title">No active dispatch</div>
+    <div class="rnd-sub">No relief request has been confirmed yet. Go back to the dashboard to set one up.</div>
+    <button class="rnd-btn" (click)="goToDashboard()">← Back to Dashboard</button>
+  </div>
+
+  <ng-container *ngIf="hasDispatch">
+
+    <!-- ── Header ── -->
+    <div class="rc-header">
+      <div class="rc-header-left">
+        <div class="rc-badge">🏥 Relief Center Dashboard</div>
+        <h1 class="rc-title">{{ state.center.name }}</h1>
+        <p class="rc-sub">Incoming request received · Managing active dispatch</p>
+      </div>
+      <div class="rc-header-right">
+        <div class="rc-status-pill" [class.rsp-live]="!isArrived" [class.rsp-done]="isArrived">
+          {{ isArrived ? '✅ Delivered' : '🚛 En Route' }}
+        </div>
+        <button class="rc-back-btn" (click)="goToDashboard()">← Dashboard</button>
+      </div>
+    </div>
+
+    <!-- ── Confirmation action banner ── -->
+    <div class="rc-confirm-banner" [class.rcb-pending]="!isConfirmed" [class.rcb-confirmed]="isConfirmed">
+      <div class="rcb-left">
+        <span class="rcb-ico">{{ isConfirmed ? '✅' : '⏳' }}</span>
+        <div>
+          <div class="rcb-title">
+            {{ isConfirmed ? 'Dispatch Confirmed — Truck En Route' : 'Incoming Relief Request — Awaiting Your Confirmation' }}
+          </div>
+          <div class="rcb-sub">
+            {{ isConfirmed
+              ? 'You have confirmed this dispatch. Live tracking is now active below.'
+              : 'Review the request details below and confirm to dispatch the relief truck.' }}
+          </div>
+        </div>
+      </div>
+      <div class="rcb-right">
+        <button class="rcb-confirm-btn" *ngIf="!isConfirmed" (click)="confirmDispatch()">
+          ✅ Confirm &amp; Dispatch Truck
+        </button>
+        <span class="rcb-confirmed-pill" *ngIf="isConfirmed">Confirmed ✓</span>
+        <button class="rcb-back-btn" (click)="goToDashboard()">← Back to Dashboard</button>
+      </div>
+    </div>
+
+    <!-- ── Pending placeholder (shown until center confirms) ── -->
+    <div class="rc-pending-placeholder" *ngIf="!isConfirmed">
+      <div class="rpp-ico">🚛</div>
+      <div class="rpp-title">Truck is standing by</div>
+      <div class="rpp-sub">Confirm the dispatch above to start live tracking and truck movement.</div>
+    </div>
+
+    <!-- ── Route computing loading state (post-confirmation, before route is ready) ── -->
+    <div class="route-computing-banner" *ngIf="isConfirmed && state.loading">
+      <span class="rcb-spinner">⏳</span>
+      <div class="rcb-body">
+        <div class="rcb-title">Computing Optimised Delivery Route…</div>
+        <div class="rcb-sub">MST calculation in progress. Live tracking will start shortly.</div>
+      </div>
+    </div>
+
+    <!-- ── Live tracking strip ── -->
+    <ng-container *ngIf="isConfirmed && state.response as res">
+    <div class="rc-live-strip">
+      <div class="rls-item">
+        <div class="rls-ico" [class.rls-arrived]="isArrived">{{ isArrived ? '✅' : '🚛' }}</div>
+        <div>
+          <div class="rls-val">{{ isArrived ? 'Delivered!' : state.etaLabel }}</div>
+          <div class="rls-lbl">{{ isArrived ? 'Status' : 'Time Remaining' }}</div>
+        </div>
+      </div>
+      <div class="rls-item">
+        <div class="rls-ico">📍</div>
+        <div>
+          <div class="rls-val">{{ currentStopName }}</div>
+          <div class="rls-lbl">Current Location</div>
+        </div>
+      </div>
+      <div class="rls-item">
+        <div class="rls-ico">📏</div>
+        <div>
+          <div class="rls-val">{{ formatDistance(res.summary.totalWeight) }}</div>
+          <div class="rls-lbl">Total Distance</div>
+        </div>
+      </div>
+      <div class="rls-item">
+        <div class="rls-ico">👥</div>
+        <div>
+          <div class="rls-val">{{ totalPeople }}</div>
+          <div class="rls-lbl">People Being Helped</div>
+        </div>
+      </div>
+      <div class="rls-item">
+        <div class="rls-ico">🛑</div>
+        <div>
+          <div class="rls-val">{{ filteredUsers.length }}</div>
+          <div class="rls-lbl">Delivery Stops</div>
+        </div>
+      </div>
+      <div class="rls-item">
+        <div class="rls-ico">📅</div>
+        <div>
+          <div class="rls-val rls-time">{{ dispatchTime }}</div>
+          <div class="rls-lbl">Dispatched At</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Progress bar ── -->
+    <div class="rc-progress-card">
+      <div class="rpc-head">
+        <span class="rpc-label">Delivery Progress</span>
+        <span class="live-dot" *ngIf="!isArrived">● Live</span>
+        <span class="arrived-tag" *ngIf="isArrived">✅ All Delivered</span>
+        <span class="rpc-pct">{{ progressPct }}%</span>
+      </div>
+      <div class="rpc-track">
+        <div class="rpc-fill" [style.width.%]="progressPct" [class.rpc-complete]="progressPct === 100"></div>
+      </div>
+      <div class="rpc-stops">
+        <span *ngFor="let node of filteredRouteNodes; trackBy: trackByNodeId"
+          class="rpc-stop"
+          [class.rps-source]="isSourceNode(node)"
+          [class.rps-done]="isNodeVisited(getNodeIndex(node.id))"
+          [class.rps-active]="isNodeCurrent(getNodeIndex(node.id))"
+          [class.rps-arrived]="isNodeArrived(getNodeIndex(node.id))">
+          {{ getUserInitials(node.id) }}
+        </span>
+      </div>
+    </div>
+
+    <!-- ── Two-column body ── -->
+    <div class="rc-body">
+
+      <!-- LEFT: Live route map -->
+      <div class="rc-col rc-col-wide">
+
+        <div class="rc-card">
+          <div class="rc-card-head">
+            <span class="rc-card-title">🗺️ Live Delivery Map</span>
+            <span class="live-dot" *ngIf="!isArrived">● Live</span>
+            <span class="arrived-tag" *ngIf="isArrived">✅ Arrived</span>
+          </div>
+
+          <svg [attr.viewBox]="'0 0 ' + SVG_W + ' ' + SVG_H"
+            xmlns="http://www.w3.org/2000/svg" class="rc-svg">
+            <defs>
+              <pattern id="rc-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+                <path d="M22 0L0 0 0 22" fill="none" stroke="rgba(16,185,129,.05)" stroke-width="1"/>
+              </pattern>
+              <marker id="rc-arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L7,3 z" fill="#3b82f6"/>
+              </marker>
+            </defs>
+            <rect [attr.width]="SVG_W" [attr.height]="SVG_H" fill="#f0fdf4"/>
+            <rect [attr.width]="SVG_W" [attr.height]="SVG_H" fill="url(#rc-grid)"/>
+
+            <!-- Edges -->
+            <g *ngFor="let edge of res.edges; trackBy: trackByEdge">
+              <line
+                [attr.x1]="getPos(edge.from.id).x" [attr.y1]="getPos(edge.from.id).y"
+                [attr.x2]="getPos(edge.to.id).x"   [attr.y2]="getPos(edge.to.id).y"
+                [attr.stroke]="edgeColor(edge)"
+                [attr.stroke-width]="edgeColor(edge) === '#3b82f6' ? 3 : 2"
+                [attr.stroke-dasharray]="edgeColor(edge) === '#e2e8f0' ? '5,4' : 'none'"
+                [attr.marker-end]="edgeColor(edge) === '#3b82f6' ? 'url(#rc-arr)' : ''"/>
+              <rect [attr.x]="getMidX(edge) - 18" [attr.y]="getMidY(edge) - 7"
+                width="36" height="13" rx="4"
+                [attr.fill]="edgeColor(edge) === '#3b82f6' ? '#2563eb' : 'white'" opacity="0.9"/>
+              <text [attr.x]="getMidX(edge)" [attr.y]="getMidY(edge) + 2.5"
+                font-size="8" text-anchor="middle"
+                [attr.fill]="edgeColor(edge) === '#3b82f6' ? 'white' : '#94a3b8'" font-weight="700">
+                {{ formatDistance(edge.weight) }}
+              </text>
+            </g>
+
+            <!-- Nodes -->
+            <g *ngFor="let node of res.nodes; let i = index; trackBy: trackByNodeId">
+
+              <!-- Source -->
+              <ng-container *ngIf="isSourceNode(node)">
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="18" fill="rgba(16,185,129,.15)" stroke="#10b981" stroke-width="2"/>
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="11" fill="#059669" stroke="white" stroke-width="2"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 4"
+                  font-size="7" text-anchor="middle" fill="white" font-weight="800">RC</text>
+                <rect [attr.x]="getPos(node.id).x - 30" [attr.y]="getPos(node.id).y + 21"
+                  width="60" height="12" rx="3" fill="white" opacity="0.9"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 30"
+                  font-size="6.5" text-anchor="middle" fill="#059669" font-weight="700">Relief Center</text>
+              </ng-container>
+
+              <!-- Arrived final node -->
+              <ng-container *ngIf="!isSourceNode(node) && isLastNode(i) && isArrived">
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="22" fill="rgba(16,185,129,.15)" stroke="#10b981" stroke-width="2">
+                  <animate attributeName="r" from="22" to="34" dur="2s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" from="0.5" to="0" dur="2s" repeatCount="indefinite"/>
+                </circle>
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="15" fill="#10b981" stroke="white" stroke-width="2.5"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 6"
+                  font-size="16" text-anchor="middle">✅</text>
+                <rect [attr.x]="getPos(node.id).x - 28" [attr.y]="getPos(node.id).y + 22"
+                  width="56" height="13" rx="5" fill="#10b981"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 32"
+                  font-size="7.5" text-anchor="middle" fill="white" font-weight="800">DELIVERED ✓</text>
+              </ng-container>
+
+              <!-- Last stop not yet arrived -->
+              <ng-container *ngIf="!isSourceNode(node) && isLastNode(i) && !isArrived">
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="17" fill="rgba(16,185,129,.1)" stroke="#6ee7b7" stroke-width="1.5"/>
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 5"
+                  font-size="13" text-anchor="middle">🏁</text>
+                <rect [attr.x]="getPos(node.id).x - 22" [attr.y]="getPos(node.id).y + 20"
+                  width="44" height="11" rx="4" fill="rgba(16,185,129,.8)"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 28.5"
+                  font-size="6.5" text-anchor="middle" fill="white" font-weight="700">FINAL STOP</text>
+              </ng-container>
+
+              <!-- Current position -->
+              <ng-container *ngIf="!isSourceNode(node) && !isLastNode(i) && isNodeCurrent(i)">
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="18" fill="rgba(16,185,129,.12)" stroke="#10b981" stroke-width="2"/>
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="12" fill="#10b981" stroke="white" stroke-width="2"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 4"
+                  font-size="8" text-anchor="middle" fill="white" font-weight="800">
+                  {{ getUserInitials(node.id) }}</text>
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="18" fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.4">
+                  <animate attributeName="r" from="18" to="32" dur="1.8s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" from=".5" to="0" dur="1.8s" repeatCount="indefinite"/>
+                </circle>
+                <rect [attr.x]="getPos(node.id).x - 24" [attr.y]="getPos(node.id).y + 22"
+                  width="48" height="12" rx="5" fill="#10b981"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 31"
+                  font-size="7" text-anchor="middle" fill="white" font-weight="700">🚛 Delivering</text>
+              </ng-container>
+
+              <!-- Visited -->
+              <ng-container *ngIf="!isSourceNode(node) && !isLastNode(i) && isNodeVisited(i) && !isNodeCurrent(i)">
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="13" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 4"
+                  font-size="9" text-anchor="middle" fill="#16a34a" font-weight="700">✓</text>
+                <rect [attr.x]="getPos(node.id).x - 20" [attr.y]="getPos(node.id).y + 16"
+                  width="40" height="11" rx="3" fill="white" opacity="0.88"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 24"
+                  font-size="6" text-anchor="middle" fill="#16a34a" font-weight="700">Done ✓</text>
+              </ng-container>
+
+              <!-- Upcoming -->
+              <ng-container *ngIf="!isSourceNode(node) && !isLastNode(i) && !isNodeVisited(i) && !isNodeCurrent(i)">
+                <circle [attr.cx]="getPos(node.id).x" [attr.cy]="getPos(node.id).y"
+                  r="13" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4,3"/>
+                <text [attr.x]="getPos(node.id).x" [attr.y]="getPos(node.id).y + 4"
+                  font-size="8.5" text-anchor="middle" fill="#94a3b8" font-weight="700">
+                  {{ getUserInitials(node.id) }}</text>
+              </ng-container>
+
+            </g>
+
+            <!-- Truck -->
+            <g *ngIf="truckPos && !isArrived"
+              [attr.transform]="'translate(' + truckPos.x + ',' + truckPos.y + ')'">
+              <circle cx="0" cy="0" r="10" fill="#2563eb" stroke="white" stroke-width="2"/>
+              <text x="0" y="4" font-size="10" text-anchor="middle">🚛</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Stop-by-stop breakdown -->
+        <div class="rc-card">
+          <div class="rc-card-head">
+            <span class="rc-card-title">📍 Stop-by-Stop Delivery Status</span>
+          </div>
+          <div class="rc-route-list">
+            <!-- Source -->
+            <div class="rcrl-row rcrl-src">
+              <div class="rcrl-dot rrd-src">RC</div>
+              <div class="rcrl-body">
+                <div class="rcrl-name">{{ state.center.name }}</div>
+                <div class="rcrl-coord">Location: {{ res.source.x }}, {{ res.source.y }}</div>
+              </div>
+              <span class="rcrl-tag">Dispatch Point</span>
+            </div>
+            <!-- Stops -->
+            <div class="rcrl-row"
+              *ngFor="let node of filteredRouteNodes.slice(1); let i = index; trackBy: trackByNodeId">
+              <ng-container *ngIf="state.response as r">
+                <div class="rcrl-dot"
+                  [style.background]="getUserPriorityColor(node.id)"
+                  [class.rcrl-current]="isNodeCurrent(getNodeIndex(node.id))"
+                  [class.rcrl-visited]="isNodeVisited(getNodeIndex(node.id))"
+                  [class.rcrl-arrived]="isNodeArrived(getNodeIndex(node.id))">
+                  {{ isNodeVisited(getNodeIndex(node.id)) || isNodeArrived(getNodeIndex(node.id)) ? '✓' : (i + 1) }}
+                </div>
+                <div class="rcrl-body">
+                  <div class="rcrl-name-row">
+                    <span class="rcrl-name">{{ getUserByNodeId(node.id)?.name ?? ('Stop ' + node.id) }}</span>
+                    <span class="rcrl-prio">{{ getUserPriorityLabel(node.id) }}</span>
+                  </div>
+                  <div class="rcrl-coord">Location: {{ node.x }}, {{ node.y }}
+                    <ng-container *ngIf="getUserByNodeId(node.id) as u">
+                      · {{ u.people }} {{ u.people === 1 ? 'person' : 'people' }}
+                    </ng-container>
+                  </div>
+                </div>
+                <span class="rcrl-tag"
+                  [class.rcrl-tag-done]="isNodeVisited(getNodeIndex(node.id)) || isNodeArrived(getNodeIndex(node.id))"
+                  [class.rcrl-tag-active]="isNodeCurrent(getNodeIndex(node.id))">
+                  {{ isNodeArrived(getNodeIndex(node.id)) ? '✅ Delivered!'
+                   : isNodeCurrent(getNodeIndex(node.id)) ? '🚛 En Route'
+                   : isNodeVisited(getNodeIndex(node.id)) ? '✓ Delivered'
+                   : 'Upcoming' }}
+                </span>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: Request details -->
+      <div class="rc-col rc-col-narrow">
+
+        <!-- Request summary card -->
+        <div class="rc-card">
+          <div class="rc-card-head">
+            <span class="rc-card-title">📋 Request Details</span>
+            <span class="rc-priority-pill"
+              [class.rcp-high]="res.summary.priority === 'HIGH' || res.summary.priority === 'high'"
+              [class.rcp-med]="res.summary.priority === 'MEDIUM' || res.summary.priority === 'med'"
+              [class.rcp-low]="res.summary.priority === 'LOW' || res.summary.priority === 'low'">
+              {{ res.summary.priority === 'HIGH' || res.summary.priority === 'high' ? '🔴 Critical'
+               : res.summary.priority === 'MEDIUM' || res.summary.priority === 'med' ? '🟡 Medium' : '🟢 Low' }}
+            </span>
+          </div>
+
+          <div class="rc-meta-grid">
+            <div class="rcmg-item">
+              <span class="rcmg-lbl">📅 Received</span>
+              <span class="rcmg-val">{{ dispatchTime }}</span>
+            </div>
+            <div class="rcmg-item">
+              <span class="rcmg-lbl">👥 Total People</span>
+              <span class="rcmg-val">{{ totalPeople }}</span>
+            </div>
+            <div class="rcmg-item">
+              <span class="rcmg-lbl">📏 Distance</span>
+              <span class="rcmg-val">{{ formatDistance(res.summary.totalWeight) }}</span>
+            </div>
+            <div class="rcmg-item">
+              <span class="rcmg-lbl">🛑 Stops</span>
+              <span class="rcmg-val">{{ filteredUsers.length }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- People needing help -->
+        <div class="rc-card">
+          <div class="rc-card-head">
+            <span class="rc-card-title">👤 People Requesting Help</span>
+          </div>
+          <div class="rc-people-list">
+            <div class="rc-person" *ngFor="let user of filteredUsers; trackBy: trackByUserId">
+              <div class="rc-person-dot"
+                [class.rcp-high]="user.priority === 'high'"
+                [class.rcp-med]="user.priority === 'med'"
+                [class.rcp-low]="user.priority === 'low'">
+                {{ user.priority === 'high' ? '🔴' : user.priority === 'med' ? '🟡' : '🟢' }}
+              </div>
+              <div class="rc-person-body">
+                <div class="rc-person-name">{{ user.name }}</div>
+                <div class="rc-person-meta">
+                  {{ user.people }} {{ user.people === 1 ? 'person' : 'people' }} · ({{ user.x }}, {{ user.y }})
+                </div>
+              </div>
+              <span class="rc-person-badge"
+                [class.rcp-high]="user.priority === 'high'"
+                [class.rcp-med]="user.priority === 'med'"
+                [class.rcp-low]="user.priority === 'low'">
+                {{ user.priority === 'high' ? 'Critical' : user.priority === 'med' ? 'Medium' : 'Low' }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dispatched resources -->
+        <div class="rc-card">
+          <div class="rc-card-head">
+            <span class="rc-card-title">🛟 Dispatched Supplies</span>
+            <span class="rc-card-meta">{{ selectedResources.length }} items</span>
+          </div>
+          <div class="rc-res-grid">
+            <div class="rc-res-chip" *ngFor="let r of selectedResources">
+              <span>{{ r.icon }}</span>
+              <span class="rcrc-lbl">{{ r.label }}</span>
+              <span class="rcrc-chk">✓</span>
+            </div>
+            <div class="rc-no-res" *ngIf="!selectedResources.length">
+              No specific supplies selected
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision footer -->
+        <div class="rc-decision">
+          <div class="rcd-ico">{{ isArrived ? '✅' : '🚛' }}</div>
+          <div>
+            <div class="rcd-title">
+              {{ isArrived ? 'Delivery Complete' : 'Request Approved — En Route' }}
+            </div>
+            <div class="rcd-sub">
+              Truck dispatched with {{ selectedResourceLabels }} to {{ filteredUsers.length }} location(s)
+              covering {{ totalPeople }} people.
+              <span class="rcd-status-tag" [class.rcd-received]="dispatchStatus === 'RECEIVED'"
+                [class.rcd-dispatched]="dispatchStatus === 'DISPATCHED'"
+                [class.rcd-delivered]="dispatchStatus === 'DELIVERED'">
+                {{ statusLabel(dispatchStatus) }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    </ng-container><!-- /isConfirmed && state.response -->
+
+    <!-- ── Dispatch History ── -->
+    <div class="rc-notif-history" *ngIf="centerNotifications.length > 0">
+      <div class="rnh-head">
+        <span class="rnh-title">📋 Dispatch History — {{ state.center.name }}</span>
+        <div class="rnh-head-right">
+          <span class="rnh-count">
+            {{ showAllHistory ? totalNotificationCount : (totalNotificationCount > 5 ? 5 : totalNotificationCount) }}
+            / {{ totalNotificationCount }} record(s)
+          </span>
+          <button class="rnh-toggle-btn" *ngIf="totalNotificationCount > 5"
+            (click)="showAllHistory = !showAllHistory">
+            {{ showAllHistory ? '▲ Show Less' : '▼ Show All (' + totalNotificationCount + ')' }}
+          </button>
+          <button class="rnh-clear-btn" (click)="clearHistory()">✕ Clear</button>
+        </div>
+      </div>
+      <div class="rnh-list">
+        <div class="rnh-row" *ngFor="let n of centerNotifications">
+
+          <!-- Priority dot -->
+          <span class="rnh-prio-dot"
+            [class.rnp-high]="n.priority === 'HIGH'"
+            [class.rnp-med]="n.priority === 'MEDIUM'"
+            [class.rnp-low]="n.priority === 'LOW'">
+            {{ n.priority === 'HIGH' ? '🔴' : n.priority === 'MEDIUM' ? '🟡' : '🟢' }}
+          </span>
+
+          <!-- Main info -->
+          <div class="rnh-body">
+            <!-- User names who requested -->
+            <div class="rnh-users">
+              <span *ngFor="let u of n.users; let last = last" class="rnh-user-name">
+                {{ u.name }}<span *ngIf="!last">, </span>
+              </span>
+              <span *ngIf="!n.users.length" class="rnh-user-name rnh-val-dash">—</span>
+            </div>
+            <!-- Key stats row -->
+            <div class="rnh-meta">
+              <span class="rnh-chip">👥 {{ n.totalPeople }} people</span>
+              <span class="rnh-chip">🛑 {{ n.users.length }} stop(s)</span>
+              <span class="rnh-chip">📏 {{ n.totalDistance > 0 ? formatDistance(n.totalDistance) : '—' }}</span>
+              <span class="rnh-chip">🕒 {{ n.etaLabel && n.etaLabel !== '—' ? n.etaLabel : '—' }}</span>
+              <span class="rnh-chip rnh-chip-date">📅 {{ n.requestedAt | slice:0:10 }}</span>
+            </div>
+          </div>
+
+          <!-- Status badge -->
+          <span class="rnh-status"
+            [class.rns-received]="n.status === 'RECEIVED'"
+            [class.rns-dispatched]="n.status === 'DISPATCHED'"
+            [class.rns-delivered]="n.status === 'DELIVERED'">
+            {{ statusLabel(n.status) }}
+          </span>
+
+        </div>
+      </div>
+    </div>
+
+  </ng-container>
+</div>

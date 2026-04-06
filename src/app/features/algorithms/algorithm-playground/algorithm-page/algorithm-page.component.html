@@ -1,0 +1,66 @@
+
+
+<div class="algorithm-playground">
+
+  <!-- Top Navigation -->
+  <header class="playground-header">
+    <div class="header-content">
+      <div class="brand">
+        <h1 class="brand-logo">Algorion</h1>
+        <span class="brand-tagline">AI-Powered Algorithm Intelligence Platform</span>
+      </div>
+
+      <!-- Module Switcher Dropdown -->
+      <div class="module-switcher">
+        <button class="module-btn" (click)="toggleModuleDropdown()">
+          <span>🔍</span>
+          <span class="module-label">Binary Search Visualizer</span>
+          <span class="chevron" [class.open]="moduleDropdownOpen">▾</span>
+        </button>
+        <div class="module-dropdown" *ngIf="moduleDropdownOpen">
+          <div class="module-option active" (click)="navigateTo('/algorithms/playground')">
+            <span class="opt-icon">🔍</span>
+            <div class="opt-body">
+              <div class="opt-name">Binary Search Visualizer</div>
+              <div class="opt-sub">Algorithm Intelligence Platform</div>
+            </div>
+            <span class="opt-check">✓</span>
+          </div>
+          <div class="module-option" (click)="navigateTo('/disaster-relief/dashboard')">
+            <span class="opt-icon">🆘</span>
+            <div class="opt-body">
+              <div class="opt-name">Disaster Relief System</div>
+              <div class="opt-sub">MST-based Relief Routing</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="playground-main">
+
+    <aside class="input-panel">
+      <app-input-panel (calculate)="onCalculate($event)" (reset)="onReset()">
+      </app-input-panel>
+    </aside>
+
+    <!-- Center Panel: Result Display -->
+    <section class="visualization-panel">
+      <app-visualizer [state]="visualizationState">
+      </app-visualizer>
+    </section>
+
+    <!-- Right Panel: Reasoning -->
+    <aside class="reasoning-panel" (scroll)="onReasoningScroll()" [class.is-scrolling]="isReasoningScrolling">
+      <app-invariant-panel [reasoning]="reasoningState">
+      </app-invariant-panel>
+
+      <app-ai-insight-panel [reasoning]="reasoningState">
+      </app-ai-insight-panel>
+    </aside>
+
+  </main>
+
+</div>

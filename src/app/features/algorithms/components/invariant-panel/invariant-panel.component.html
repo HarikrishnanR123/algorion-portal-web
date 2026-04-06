@@ -1,0 +1,17 @@
+<!-- invariant-panel.component.html -->
+<div class="invariant-panel">
+  <div class="panel-card">
+    <h4>Algorithm Description</h4>
+    <p>{{ reasoning?.currentStepDescription || 'Algorithm uses binary search on the smaller array to find the correct partition point efficiently.' }}</p>
+  </div>
+
+  <div class="panel-card">
+    <h4>Invariant</h4>
+    <p>{{ reasoning?.invariant || 'Both input arrays must be sorted in ascending order.' }}</p>
+  </div>
+
+  <div class="panel-card">
+    <h4>Why This Approach?</h4>
+    <p>{{ reasoning?.whyThisStep || 'Binary search reduces time complexity from O(m+n) to O(log(min(m,n))). We partition both arrays such that left partition ≤ right partition.' }}</p>
+  </div>
+</div>

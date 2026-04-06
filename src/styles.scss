@@ -1,1 +1,353 @@
-/* You can add global styles to this file, and also import other style files */
+// Global Design System Variables
+:root {
+  --color-bg-primary: #f8fafc;
+  --color-bg-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-border-light: #f1f5f9;
+  --color-primary: #3b82f6;
+  --color-primary-light: #eff6ff;
+  --color-primary-dark: #1d4ed8;
+  --color-success: #10b981;
+  --color-success-light: #ecfdf5;
+  --color-error: #ef4444;
+  --color-error-light: #fef2f2;
+  --color-warning: #f59e0b;
+  --color-warning-light: #fffbeb;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 12px;
+  --spacing-xl: 65px;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+
+  /* ── Disaster Relief Design Tokens ── */
+  --dr-bg:    #f0f5fb;
+  --dr-white: #fff;
+  --dr-b50:   #eff6ff;
+  --dr-b100:  #dbeafe;
+  --dr-b200:  #bfdbfe;
+  --dr-b300:  #93c5fd;
+  --dr-b400:  #60a5fa;
+  --dr-b500:  #3b82f6;
+  --dr-b600:  #2563eb;
+  --dr-b700:  #1d4ed8;
+  --dr-red:   #ef4444;
+  --dr-rsft:  #fef2f2;
+  --dr-rbdr:  #fecaca;
+  --dr-amb:   #f59e0b;
+  --dr-asft:  #fffbeb;
+  --dr-abdr:  #fde68a;
+  --dr-grn:   #10b981;
+  --dr-gsft:  #ecfdf5;
+  --dr-gbdr:  #6ee7b7;
+  --dr-s100:  #f1f5f9;
+  --dr-s200:  #e2e8f0;
+  --dr-s300:  #cbd5e1;
+  --dr-s400:  #94a3b8;
+  --dr-s500:  #64748b;
+  --dr-s600:  #475569;
+  --dr-s700:  #334155;
+  --dr-s800:  #1e293b;
+  --dr-bdr:   #e4eaf4;
+  --dr-r:     14px;
+  --dr-rs:    10px;
+  --dr-rxs:   7px;
+  --dr-sh:    0 1px 4px rgba(30,58,138,.06);
+  --dr-shm:   0 6px 20px rgba(30,58,138,.1);
+}
+
+/* ── Global Reset ── */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  background-color: var(--color-bg-primary);
+}
+
+.algorithm-playground {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+// ============================================
+// TOP NAVIGATION
+// ============================================
+.playground-header {
+  height: 64px;
+  background-color: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--spacing-lg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    max-width: 1920px;
+    margin: 0 auto;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+
+    .brand-logo {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(135deg, var(--color-primary), #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-tagline {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: -2px;
+    }
+  }
+
+  .algorithm-selector {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+
+    label {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .algo-dropdown {
+      background-color: var(--color-bg-primary);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 8px 16px;
+      font-size: 14px;
+      min-width: 200px;
+      cursor: pointer;
+      transition: border-color var(--transition-fast);
+
+      &:hover {
+        border-color: var(--color-primary);
+      }
+
+      &:focus {
+        outline: none;
+        border-color: var(--color-primary);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+    }
+  }
+
+  .header-actions {
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+
+      &:hover {
+        background-color: var(--color-bg-primary);
+        color: var(--color-text-primary);
+        border-color: var(--color-primary);
+      }
+    }
+  }
+}
+
+// ============================================
+// MAIN CONTENT LAYOUT
+// ============================================
+.playground-main {
+  display: grid;
+  grid-template-columns: 280px 1fr 340px;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  flex: 1;
+  overflow: hidden;
+  max-width: 1920px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+// ============================================
+// PANEL STYLES
+// ============================================
+.input-panel,
+.visualization-panel {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  // overflow: auto;
+}
+
+.reasoning-panel {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: auto;
+  margin-right: 36px;
+}
+
+.input-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.visualization-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+}
+
+.reasoning-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+}
+
+// ============================================
+// COMPARISON SECTION
+// ============================================
+.comparison-section {
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  margin: 0 var(--spacing-lg) var(--spacing-lg);
+  overflow: hidden;
+  transition: all var(--transition-normal);
+  max-height: 80px;
+
+  &.expanded {
+    max-height: 600px;
+  }
+
+  .comparison-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-lg);
+    border-bottom: 1px solid var(--color-border);
+
+    h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .toggle-btn {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 14px;
+      transition: all var(--transition-fast);
+
+      &:hover {
+        background-color: var(--color-bg-primary);
+        color: var(--color-text-primary);
+        border-color: var(--color-primary);
+      }
+    }
+  }
+
+  .comparison-content {
+    padding: var(--spacing-lg);
+  }
+}
+
+// ============================================
+// RESPONSIVE DESIGN
+// ============================================
+@media (max-width: 1400px) {
+  .playground-main {
+    grid-template-columns: 260px 1fr 320px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .playground-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+  }
+
+  .input-panel,
+  .reasoning-panel {
+    max-height: 400px;
+  }
+}
+
+// ============================================
+// UTILITY CLASSES
+// ============================================
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background-color: var(--color-primary);
+  color: white;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-md);
+
+  h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-secondary);
+  }
+}
+
+.panel-card {
+  background-color: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}

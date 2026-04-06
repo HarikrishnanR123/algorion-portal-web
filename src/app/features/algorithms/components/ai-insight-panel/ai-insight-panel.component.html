@@ -1,0 +1,64 @@
+<div class="ai-insight-panel">
+  <div class="panel-card ai-card">
+    <div class="card-header">
+      <div class="header-title">
+        <svg class="ai-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+        </svg>
+        <h4>AI Analogy</h4>
+      </div>
+      <span class="ai-badge">AI Insight</span>
+    </div>
+    
+    <div class="card-content">
+      <div class="analogy-content">
+        <p class="analogy-text">
+          {{ reasoning?.aiAnalogy || 'AI reasoning patterns will be explained as the algorithm progresses' }}
+        </p>
+      </div>
+
+      <div class="connection-indicator" *ngIf="reasoning?.aiAnalogy">
+        <div class="indicator-label">
+          <span>Algorithm Decision</span>
+          <svg width="24" height="16" viewBox="0 0 24 16">
+            <path d="M0 8 L24 8" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4"/>
+          </svg>
+          <span>AI Pattern</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel-card key-concepts">
+    <div class="card-header">
+      <h4>Key Concepts</h4>
+    </div>
+    <div class="card-content">
+      <div class="concept-list">
+        <div class="concept-item">
+          <!-- <span class="concept-icon">🎯</span> -->
+          <div class="concept-text">
+            <strong>Decision Boundary</strong>
+            <p>How the algorithm determines valid vs invalid choices</p>
+          </div>
+        </div>
+        
+        <div class="concept-item">
+        
+          <div class="concept-text">
+            <strong>Constraints</strong>
+            <p>Rules that must be maintained throughout execution</p>
+          </div>
+        </div>
+
+        <div class="concept-item">
+          <div class="concept-text">
+            <strong>Optimization</strong>
+            <p>Why this approach is more efficient than alternatives</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

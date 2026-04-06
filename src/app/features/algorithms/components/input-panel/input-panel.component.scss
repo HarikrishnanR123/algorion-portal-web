@@ -1,0 +1,232 @@
+/* =========================
+   INPUT PANEL
+   ========================= */
+
+.input-panel {
+  padding: 24px 28px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+  background-color: var(--color-bg-surface);
+}
+
+/* =========================
+   HEADER
+   ========================= */
+
+.panel-header {
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-border);
+
+  h3 {
+    margin: 0 0 4px 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+}
+
+/* =========================
+   FORM
+   ========================= */
+
+.input-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* =========================
+   INPUT FIELD
+   ========================= */
+
+.input-field {
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--color-text-secondary);
+  }
+
+  .input-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .number-input,
+  .text-input {
+    width: 90%;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    transition: all var(--transition-fast);
+    color: var(--color-text-primary);
+
+    &::placeholder {
+      color: var(--color-text-muted);
+    }
+
+    &:hover {
+      border-color: var(--color-primary);
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+  }
+
+  .input-hint {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--color-text-muted);
+  }
+}
+
+/* =========================
+   IoT TOGGLE
+   ========================= */
+
+.iot-toggle-container {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
+}
+
+.toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.toggle-description {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+/* =========================
+   SWITCH
+   ========================= */
+
+.switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  background-color: #cbd5e1;
+  transition: 0.3s;
+  border-radius: 34px;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 16px;
+  width: 16px;
+  left: 3px;
+  top: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+}
+
+input:checked+.slider {
+  background: var(--color-primary);
+}
+
+input:checked+.slider:before {
+  transform: translateX(18px);
+}
+
+/* =========================
+   ACTION BUTTONS
+   ========================= */
+
+.action-controls {
+  width: 100%;
+  margin-top: 24px;
+  display: flex;
+  gap: 12px;
+}
+
+.control-btn {
+  flex: 1;
+  height: 48px;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+/* START BUTTON */
+.control-btn.primary {
+  background: var(--color-primary);
+  color: white;
+  box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+
+  &:hover {
+    background: var(--color-primary-dark);
+    box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+  }
+}
+
+/* RESET BUTTON */
+.control-btn.danger {
+  background: transparent;
+  border: 1px solid var(--color-error);
+  color: var(--color-error);
+
+  &:hover {
+    background: var(--color-error-light);
+  }
+}

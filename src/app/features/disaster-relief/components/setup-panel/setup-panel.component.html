@@ -1,0 +1,332 @@
+<div class="setup-panel">
+  <div class="two-col">
+
+    <!-- ── LEFT: Forms ── -->
+    <div class="col">
+
+      <!-- Relief Center Selection card -->
+      <div class="card">
+        <div class="ch">
+          <span class="ct">🏥 Select Relief Center (Source)</span>
+          <span class="ch-meta">
+            <ng-container *ngIf="state.centersLoading">⏳ Loading…</ng-container>
+            <ng-container *ngIf="!state.centersLoading">{{ state.reliefCenters.length }} centers available</ng-container>
+          </span>
+        </div>
+        <p class="card-sub">Choose one center — resources and route are based on this selection</p>
+
+        <!-- Loading skeleton -->
+        <div class="centers-loading" *ngIf="state.centersLoading">
+          <div class="center-skel"></div>
+          <div class="center-skel"></div>
+          <div class="center-skel"></div>
+        </div>
+
+        <div class="center-grid" *ngFor="let c of state.reliefCenters; trackBy: trackByCenterId">
+          <div class="center-card"
+            [class.center-selected]="c.id === state.selectedCenterId"
+            [style.border-left-color]="centerColor(c.id)"
+            (click)="selectCenter(c.id)">
+            <div class="cc-left">
+              <div class="cc-radio" [style.border-color]="centerColor(c.id)">
+                <div class="cc-dot" *ngIf="c.id === state.selectedCenterId"
+                  [style.background]="centerColor(c.id)"></div>
+              </div>
+              <div class="cc-body">
+                <div class="cc-name">{{ c.name }}</div>
+                <div class="cc-coord">Lng: {{ c.x }} · Lat: {{ c.y }}</div>
+                <!-- Users assigned to this center -->
+                <div class="cc-users" *ngIf="state.userAssignments.length > 0">
+                  <ng-container *ngFor="let u of state.users">
+                    <span class="cc-user-dist cc-user-assigned"
+                      *ngIf="getAssignmentForUser(u.id)?.nearestCenterId === c.id"
+                      [style.border-color]="centerColor(c.id)"
+                      [style.color]="centerColor(c.id)">
+                      {{ u.name }}: {{ getAssignmentForUser(u.id)?.distance | number:'1.1-1' }} km ✓
+                    </span>
+                  </ng-container>
+                  <span class="cc-user-none"
+                    *ngIf="getUsersAssignedToCenter(c.id).length === 0">
+                    No users assigned
+                  </span>
+                </div>
+                <!-- Fallback before assignments load -->
+                <div class="cc-users" *ngIf="state.users.length > 0 && state.userAssignments.length === 0">
+                  <span class="cc-user-none">{{ state.users.length }} user(s) — computing assignments…</span>
+                </div>
+              </div>
+            </div>
+            <div class="cc-right">
+              <div class="cc-res-count">
+                <span class="cc-res-num" [style.color]="centerColor(c.id)">{{ availableCount(c) }}</span>
+                <span class="cc-res-lbl">resources</span>
+              </div>
+              <div class="cc-res-chips">
+                <span *ngFor="let r of c.resources.slice(0, 5)" class="cc-res-chip"
+                  [class.cc-res-avail]="r.available"
+                  [title]="r.label + (r.available ? '' : ' — not available')">
+                  {{ r.icon }}
+                </span>
+                <span *ngIf="c.resources.length > 5" class="cc-res-more">+{{ c.resources.length - 5 }}</span>
+              </div>
+              <span class="cc-sel-badge" *ngIf="c.id === state.selectedCenterId"
+                [style.background]="centerColor(c.id) + '22'"
+                [style.color]="centerColor(c.id)">✓ Selected</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Locations card -->
+      <div class="card">
+        <div class="ch">
+          <span class="ct">👤 User Locations</span>
+          <button class="btn-add" (click)="addUser()">+ Add User</button>
+        </div>
+        <p class="card-sub">Add users requiring relief — route computed only for selected center</p>
+
+        <div class="entry-list">
+          <div *ngIf="state.users.length === 0" class="empty-hint">
+            No users yet — click <strong>+ Add User</strong> above
+          </div>
+
+          <div class="entry user-e"
+            *ngFor="let user of state.users; let i = index; trackBy: trackByUserId">
+            <div class="entry-head">
+              <div class="entry-tag">
+                <div class="enum eb">{{ i + 1 }}</div>
+                <input class="ename"
+                  [value]="user.name"
+                  (input)="updateUserName(user.id, $any($event.target).value)"
+                  placeholder="User name">
+              </div>
+              <div class="entry-head-right">
+                <span class="user-dist-badge"
+                  [style.border-color]="centerColor(getAssignmentForUser(user.id)?.nearestCenterId)"
+                  [style.color]="centerColor(getAssignmentForUser(user.id)?.nearestCenterId)">
+                  📍 {{ (getAssignmentForUser(user.id)?.distance | number:'1.1-1') || '—' }} km
+                </span>
+                <button class="btn-remove" (click)="removeUser(user.id)">✕</button>
+              </div>
+            </div>
+
+            <div class="coord-pair">
+              <div class="cf">
+                <span class="clbl">Longitude (X)</span>
+                <div class="cpfx-wrap">
+                  <span class="cpfx">X</span>
+                  <input class="cinp" type="number" step="0.1"
+                    [value]="user.x"
+                    (input)="updateUserX(user.id, $any($event.target).value)"
+                    placeholder="12.0">
+                </div>
+              </div>
+              <div class="cf">
+                <span class="clbl">Latitude (Y)</span>
+                <div class="cpfx-wrap">
+                  <span class="cpfx">Y</span>
+                  <input class="cinp" type="number" step="0.1"
+                    [value]="user.y"
+                    (input)="updateUserY(user.id, $any($event.target).value)"
+                    placeholder="11.0">
+                </div>
+              </div>
+            </div>
+
+            <div class="extra-row">
+              <div class="ext-field">
+                <span class="clbl">Priority</span>
+                <select class="finp"
+                  [value]="user.priority"
+                  (change)="updateUserPriority(user.id, $any($event.target).value)">
+                  <option value="high">🔴 Critical</option>
+                  <option value="med">🟡 Medium</option>
+                  <option value="low">🟢 Low</option>
+                </select>
+              </div>
+              <div class="ext-field">
+                <span class="clbl">People</span>
+                <input class="finp" type="number" min="1" max="50"
+                  [value]="user.people"
+                  (input)="updateUserPeople(user.id, $any($event.target).value)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- No users assigned to selected center validation -->
+      <div class="no-assign-alert"
+        *ngIf="!state.centersLoading && state.users.length > 0 && state.userAssignments.length > 0 && getUsersAssignedToCenter(state.selectedCenterId).length === 0">
+        <span class="err-ico">⚠️</span>
+        <div class="err-body">
+          <div class="err-title">No people assigned to this center</div>
+          <div class="err-msg">
+            The selected center ({{ state.center.name }}) has no people nearby.
+            Please select a different relief center, or add/move users closer to it.
+          </div>
+        </div>
+      </div>
+
+      <!-- Error alert -->
+      <div class="error-alert" *ngIf="state.error">
+        <span class="err-ico">⚠️</span>
+        <div class="err-body">
+          <div class="err-title">Connection Error</div>
+          <div class="err-msg">{{ state.error }}</div>
+        </div>
+      </div>
+
+      <!-- Submit button -->
+      <button class="go-btn"
+        (click)="proceed()"
+        [disabled]="!state.users.length || state.centersLoading || getUsersAssignedToCenter(state.selectedCenterId).length === 0">
+        🚀 &nbsp;Proceed to Resource &amp; Route Selection →
+      </button>
+
+    </div>
+
+    <!-- ── RIGHT: Map + Summary ── -->
+    <div class="col">
+
+      <!-- SVG Map preview -->
+      <div class="map-card">
+        <div class="map-top">
+          <span class="map-ttl">📍 Location Preview</span>
+          <span class="demo-badge" *ngIf="!state.centersLoading">{{ state.center.name }}</span>
+          <span class="demo-badge" *ngIf="state.centersLoading">Loading centers…</span>
+        </div>
+
+        <svg [attr.viewBox]="'0 0 ' + SVG_W + ' ' + SVG_H"
+          xmlns="http://www.w3.org/2000/svg" class="map-svg">
+          <defs>
+            <pattern id="dr-grid" width="26" height="26" patternUnits="userSpaceOnUse">
+              <path d="M26 0L0 0 0 26" fill="none" stroke="rgba(37,99,235,.06)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect [attr.width]="SVG_W" [attr.height]="SVG_H" fill="#eef4fb"/>
+          <rect [attr.width]="SVG_W" [attr.height]="SVG_H" fill="url(#dr-grid)"/>
+
+          <text *ngIf="svgNodes.length === 0"
+            [attr.x]="SVG_W / 2" [attr.y]="SVG_H / 2"
+            font-size="12" text-anchor="middle" fill="#94a3b8" font-weight="600">
+            Add locations to preview map
+          </text>
+
+          <!-- ── Assignment lines: each user → their nearest center ── -->
+          <g *ngFor="let n of svgNodes; trackBy: trackBySvgId">
+            <ng-container *ngIf="n.type === 'user'">
+              <ng-container *ngIf="getCenterSvgPos(n.nearestCenterId) as cp">
+                <line
+                  [attr.x1]="cp.svgX" [attr.y1]="cp.svgY"
+                  [attr.x2]="n.svgX"  [attr.y2]="n.svgY"
+                  [attr.stroke]="centerColor(n.nearestCenterId)"
+                  stroke-width="1.5" stroke-dasharray="5,3" opacity="0.55"/>
+              </ng-container>
+            </ng-container>
+          </g>
+
+          <!-- ── Center nodes ── -->
+          <g *ngFor="let n of svgNodes; trackBy: trackBySvgId">
+            <ng-container *ngIf="n.type === 'center'">
+              <!-- Selected highlight ring -->
+              <circle *ngIf="n.selected"
+                [attr.cx]="n.svgX" [attr.cy]="n.svgY" r="20"
+                [attr.fill]="(n.color || '#10b981') + '22'"
+                [attr.stroke]="n.color" stroke-width="2.5"/>
+              <!-- Center circle -->
+              <circle [attr.cx]="n.svgX" [attr.cy]="n.svgY" r="10"
+                [attr.fill]="n.color" stroke="white" stroke-width="2"/>
+              <text [attr.x]="n.svgX" [attr.y]="n.svgY + 3.5"
+                font-size="8" text-anchor="middle" fill="white" font-weight="800">
+                C{{ n.centerId }}
+              </text>
+              <!-- Name label -->
+              <rect [attr.x]="n.svgX - 30" [attr.y]="n.svgY + 14"
+                width="60" height="12" rx="3" fill="rgba(255,255,255,.9)"/>
+              <text [attr.x]="n.svgX" [attr.y]="n.svgY + 23"
+                font-size="6.5" text-anchor="middle"
+                [attr.fill]="n.color" font-weight="700">
+                {{ n.name.split(' ')[0] }}
+              </text>
+              <!-- Selected badge -->
+              <text *ngIf="n.selected"
+                [attr.x]="n.svgX" [attr.y]="n.svgY - 25"
+                font-size="6.5" text-anchor="middle"
+                [attr.fill]="n.color" font-weight="800">✓ Active</text>
+            </ng-container>
+          </g>
+
+          <!-- ── User nodes ── -->
+          <g *ngFor="let n of svgNodes; trackBy: trackBySvgId">
+            <ng-container *ngIf="n.type === 'user'">
+              <!-- Outer ring colored by assigned center -->
+              <circle [attr.cx]="n.svgX" [attr.cy]="n.svgY" r="12"
+                fill="rgba(59,130,246,.08)"
+                [attr.stroke]="centerColor(n.nearestCenterId)"
+                stroke-width="2" stroke-dasharray="3,2"/>
+              <!-- Priority-colored inner dot -->
+              <circle [attr.cx]="n.svgX" [attr.cy]="n.svgY" r="6"
+                [attr.fill]="priorityColor(n.priority)" stroke="white" stroke-width="2"/>
+              <!-- Name label -->
+              <rect [attr.x]="n.svgX - 16" [attr.y]="n.svgY - 27"
+                width="32" height="13" rx="3"
+                [attr.fill]="priorityColor(n.priority)"/>
+              <text [attr.x]="n.svgX" [attr.y]="n.svgY - 17"
+                font-size="7" text-anchor="middle" fill="white" font-weight="700">
+                {{ n.name }}
+              </text>
+              <!-- Distance from assigned center -->
+              <text *ngIf="getAssignmentForUser(n.id) as a"
+                [attr.x]="n.svgX" [attr.y]="n.svgY + 22"
+                font-size="6.5" text-anchor="middle" fill="#94a3b8" font-weight="600">
+                {{ a.distance | number:'1.1-1' }} km
+              </text>
+            </ng-container>
+          </g>
+
+          <!-- ── Legend ── -->
+          <rect x="6" y="6" width="120" height="16" rx="4" fill="rgba(255,255,255,.85)"/>
+          <text x="12" y="17" font-size="7.5" fill="#64748b" font-weight="700">Centers:</text>
+          <ng-container *ngFor="let c of state.reliefCenters; let ci = index">
+            <circle [attr.cx]="48 + ci * 24" cy="13" r="4"
+              [attr.fill]="CENTER_COLORS[ci % CENTER_COLORS.length]"/>
+            <text [attr.x]="48 + ci * 24" y="30"
+              font-size="6" text-anchor="middle"
+              [attr.fill]="CENTER_COLORS[ci % CENTER_COLORS.length]" font-weight="700">
+              C{{ c.id }}
+            </text>
+          </ng-container>
+        </svg>
+      </div>
+
+      <!-- Summary card -->
+      <div class="card">
+        <div class="ch"><span class="ct">📋 Summary</span></div>
+        <div class="sum-list">
+          <div *ngIf="!state.users.length" class="sum-empty">Add users to see summary</div>
+
+          <div class="sum-row" *ngFor="let c of state.reliefCenters; trackBy: trackByCenterId">
+            <span class="sum-dot" [style.background]="centerColor(c.id)"></span>
+            <span class="sum-name">{{ c.name }}</span>
+            <span class="sum-coord">({{ c.x }}, {{ c.y }})</span>
+          </div>
+
+          <div class="sum-row" *ngFor="let user of state.users; trackBy: trackByUserId">
+            <span class="sum-dot" [style.background]="priorityColor(user.priority)"></span>
+            <span class="sum-name">{{ user.name }} · {{ user.people }} people</span>
+            <span class="sum-coord">({{ user.x }}, {{ user.y }})</span>
+          </div>
+        </div>
+
+        <div class="sum-footer" *ngIf="state.users.length && !state.centersLoading">
+          <span class="res-badge">
+            🛟 {{ availableCount(state.reliefCenters[state.selectedCenterId - 1] || state.reliefCenters[0]) }} resources available
+          </span>
+          <span class="user-count">{{ state.users.length }} users</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

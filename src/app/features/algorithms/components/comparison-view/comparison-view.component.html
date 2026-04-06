@@ -1,0 +1,135 @@
+<div class="comparison-view">
+  
+  <div class="comparison-grid">
+    
+    <!-- Brute Force Column -->
+    <div class="comparison-column brute-force">
+      <div class="column-header">
+        <h3>Brute Force Approach</h3>
+        <span class="approach-badge inefficient">Inefficient</span>
+      </div>
+
+      <div class="complexity-metrics">
+        <div class="metric">
+          <span class="metric-label">Time Complexity</span>
+          <code class="metric-value time">{{ bruteForce?.timeComplexity || 'O(?)' }}</code>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Space Complexity</span>
+          <code class="metric-value space">{{ bruteForce?.spaceComplexity || 'O(?)' }}</code>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Growth Visualization</div>
+        <div class="bar-chart">
+          <div 
+            class="bar brute"
+            *ngFor="let point of bruteForce?.dataPoints; let i = index"
+            [style.height.%]="getBarHeight(point)"
+            [attr.data-value]="point">
+            <span class="bar-label">{{ point }}</span>
+          </div>
+        </div>
+        <div class="x-axis">
+          <span>n=1</span>
+          <span>n={{ bruteForce?.dataPoints?.length || 0 }}</span>
+        </div>
+      </div>
+
+      <div class="characteristics">
+        <h4>Characteristics</h4>
+        <ul class="char-list">
+          <li>Checks all possible combinations</li>
+          <li>Guaranteed to find solution</li>
+          <li>Performance degrades rapidly</li>
+          <li>Simple to implement</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- VS Separator -->
+    <div class="vs-separator">
+      <div class="vs-circle">VS</div>
+      <div class="improvement-arrow">
+        <svg width="100%" height="60" viewBox="0 0 100 60">
+          <defs>
+            <linearGradient id="arrowGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#ef4444;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#10b981;stop-opacity:1" />
+            </linearGradient>
+          </defs>
+          <path 
+            d="M 10 30 L 90 30" 
+            stroke="url(#arrowGradient)" 
+            stroke-width="3"
+            fill="none"
+            marker-end="url(#arrowhead)"/>
+          <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+            <polygon points="0 0, 10 3, 0 6" fill="#10b981" />
+          </marker>
+        </svg>
+        <span class="improvement-text">Optimized</span>
+      </div>
+    </div>
+
+    <!-- Optimal Column -->
+    <div class="comparison-column optimal">
+      <div class="column-header">
+        <h3>Optimal Approach</h3>
+        <span class="approach-badge efficient">Efficient</span>
+      </div>
+
+      <div class="complexity-metrics">
+        <div class="metric">
+          <span class="metric-label">Time Complexity</span>
+          <code class="metric-value time">{{ optimal?.timeComplexity || 'O(?)' }}</code>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Space Complexity</span>
+          <code class="metric-value space">{{ optimal?.spaceComplexity || 'O(?)' }}</code>
+        </div>
+      </div>
+
+      <div class="chart-container">
+        <div class="chart-title">Growth Visualization</div>
+        <div class="bar-chart">
+          <div 
+            class="bar optimal"
+            *ngFor="let point of optimal?.dataPoints; let i = index"
+            [style.height.%]="getBarHeight(point)"
+            [attr.data-value]="point">
+            <span class="bar-label">{{ point }}</span>
+          </div>
+        </div>
+        <div class="x-axis">
+          <span>n=1</span>
+          <span>n={{ optimal?.dataPoints?.length || 0 }}</span>
+        </div>
+      </div>
+
+      <div class="characteristics">
+        <h4>Characteristics</h4>
+        <ul class="char-list">
+          <li>Uses smart decision-making</li>
+          <li>Maintains invariants efficiently</li>
+          <li>Scales well with input size</li>
+          <li>Requires deeper understanding</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="comparison-summary">
+    <div class="summary-card">
+      <h4>Performance Difference</h4>
+      <p>
+        The optimal approach demonstrates significantly better performance characteristics 
+        as input size grows. While both guarantee correct results, the optimal solution 
+        achieves this through intelligent constraint management and decision boundaries.
+      </p>
+    </div>
+  </div>
+
+</div>

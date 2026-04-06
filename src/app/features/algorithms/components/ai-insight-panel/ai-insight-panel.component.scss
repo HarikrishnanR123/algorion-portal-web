@@ -1,0 +1,343 @@
+.invariant-panel,
+.ai-insight-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+
+  .panel-card {
+    // background: rgba(51, 65, 85, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-lg);
+    transition: all var(--transition-normal);
+    backdrop-filter: blur(8px);
+    position: relative;
+    overflow: hidden;
+
+    // Gradient overlay effect
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, 
+        rgba(99, 102, 241, 0.05) 0%, 
+        transparent 50%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity var(--transition-normal);
+    }
+
+    &:hover {
+      // background: rgba(51, 65, 85, 0.6);
+      // transform: translateX(4px);
+      // box-shadow: -4px 0 16px rgba(99, 102, 241, 0.2);
+
+      &::before {
+        opacity: 1;
+      }
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--spacing-md);
+
+      .header-title {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+
+        .ai-icon {
+          color: var(--color-primary-light);
+          filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+          animation: iconPulse 2s ease-in-out infinite;
+        }
+      }
+
+      h4 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--color-text-secondary);
+      }
+
+      .badge {
+        padding: 5px 12px;
+        background: var(--gradient-primary);
+        color: white;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+      }
+
+      .ai-badge {
+        background: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+        animation: badgePulse 2s ease-in-out infinite;
+      }
+
+      .info-icon {
+        color: var(--color-text-muted);
+        cursor: help;
+        transition: all var(--transition-normal);
+
+        &:hover {
+          color: var(--color-primary-light);
+          transform: scale(1.1);
+        }
+      }
+    }
+
+    .card-content {
+      p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--color-text-primary);
+      }
+
+      .step-description,
+      .invariant-text,
+      .why-text,
+      .analogy-text {
+        font-size: 14px;
+        line-height: 1.8;
+        color: var(--color-text-secondary);
+      }
+    }
+
+    // Different colored borders for different card types
+    &.current-step {
+      border-left-color: var(--color-warning);
+      background: linear-gradient(135deg, 
+        rgba(245, 158, 11, 0.08) 0%, 
+        rgba(251, 191, 36, 0.05) 100%);
+
+      &:hover {
+        border-left-color: #f59e0b;
+        box-shadow: -4px 0 16px rgba(245, 158, 11, 0.3);
+      }
+    }
+
+    &.invariant-card {
+      border-left-color: var(--color-success);
+      background: linear-gradient(135deg, 
+        rgba(16, 185, 129, 0.08) 0%, 
+        rgba(52, 211, 153, 0.05) 100%);
+
+      &:hover {
+        border-left-color: #10b981;
+        box-shadow: -4px 0 16px rgba(16, 185, 129, 0.3);
+      }
+    }
+
+    &.why-card {
+      border-left-color: var(--color-primary);
+      background: linear-gradient(135deg, 
+        rgba(99, 102, 241, 0.08) 0%, 
+        rgba(129, 140, 248, 0.05) 100%);
+
+      &:hover {
+        border-left-color: #6366f1;
+        box-shadow: -4px 0 16px rgba(99, 102, 241, 0.3);
+      }
+    }
+
+    &.ai-card {
+      border-left-color: #8b5cf6;
+      background: linear-gradient(135deg, 
+        rgba(139, 92, 246, 0.08) 0%, 
+        rgba(167, 139, 250, 0.05) 100%);
+
+      &:hover {
+        border-left-color: #a78bfa;
+        box-shadow: -4px 0 16px rgba(139, 92, 246, 0.3);
+      }
+    }
+  }
+
+  .connection-indicator {
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+
+    .indicator-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+
+      span {
+        background: rgba(99, 102, 241, 0.1);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+      }
+    }
+  }
+
+  .concept-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+
+    .concept-item {
+      display: flex;
+      gap: var(--spacing-md);
+      padding: var(--spacing-md);
+      background: rgba(99, 102, 241, 0.05);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(99, 102, 241, 0.1);
+      transition: all var(--transition-normal);
+
+      &:hover {
+        background: rgba(99, 102, 241, 0.1);
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: translateX(4px);
+      }
+
+      .concept-icon {
+        font-size: 24px;
+        flex-shrink: 0;
+        filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.5));
+      }
+
+      .concept-text {
+        strong {
+          display: block;
+          font-size: 14px;
+          margin-bottom: 6px;
+          color: var(--color-text-primary);
+          font-weight: 700;
+        }
+
+        p {
+          margin: 0;
+          font-size: 13px;
+          color: var(--color-text-secondary);
+          line-height: 1.6;
+        }
+      }
+    }
+  }
+}
+
+// AI Insight Panel specific styles
+.ai-insight-panel {
+  .panel-card {
+    .analogy-content {
+      padding: var(--spacing-md);
+      background: rgba(139, 92, 246, 0.05);
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(139, 92, 246, 0.3);
+      margin-bottom: var(--spacing-md);
+
+      .analogy-text {
+        color: var(--color-text-primary);
+        font-style: italic;
+        line-height: 1.8;
+      }
+    }
+  }
+}
+
+// Key Concepts Card
+.key-concepts {
+  .concept-list {
+    .concept-item {
+      animation: conceptAppear 0.4s ease-out;
+      animation-fill-mode: both;
+
+      &:nth-child(1) { 
+        animation-delay: 0.1s; 
+        .concept-icon::before {
+          content: '🎯';
+        }
+      }
+      &:nth-child(2) { 
+        animation-delay: 0.2s;
+        .concept-icon::before {
+          content: '🔒';
+        }
+      }
+      &:nth-child(3) { 
+        animation-delay: 0.3s;
+        .concept-icon::before {
+          content: '⚡';
+        }
+      }
+    }
+  }
+}
+
+// ========================================
+// ANIMATIONS
+// ========================================
+@keyframes conceptAppear {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes iconPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes badgePulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.6);
+  }
+}
+
+// Card entrance animation
+.panel-card {
+  animation: cardSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation-fill-mode: both;
+
+  &:nth-child(1) { animation-delay: 0.1s; }
+  &:nth-child(2) { animation-delay: 0.2s; }
+  &:nth-child(3) { animation-delay: 0.3s; }
+  &:nth-child(4) { animation-delay: 0.4s; }
+}
+
+@keyframes cardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
